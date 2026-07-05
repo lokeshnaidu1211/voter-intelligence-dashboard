@@ -1,0 +1,6 @@
+{
+  "name": "Constituency Voter Dashboard",
+  "description": "An interactive full-stack election analytics and campaign strategy dashboard for Narsapur Constituency, Medak District, featuring interactive booth maps, detailed mandal results, and AI-powered campaign strategizing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

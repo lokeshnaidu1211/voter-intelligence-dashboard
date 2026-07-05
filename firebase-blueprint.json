@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "Voter": {
+      "title": "Voter",
+      "description": "A registered voter in the constituency database",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string" },
+        "address": { "type": "string" },
+        "pollingSector": { "type": "string" },
+        "partyAffiliation": { "type": "string" },
+        "votingHistory": { "type": "array" },
+        "turnoutProbability": { "type": "number" },
+        "supportScore": { "type": "number" },
+        "canvassStatus": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "notes": { "type": "string" },
+        "issuesOfInterest": { "type": "array" },
+        "lastContacted": { "type": "string" }
+      },
+      "required": ["id", "name", "age", "gender", "address", "pollingSector", "partyAffiliation", "canvassStatus"]
+    },
+    "CanvassLog": {
+      "title": "CanvassLog",
+      "description": "Log entry of canvassing action/contact with a voter",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "voterId": { "type": "string" },
+        "date": { "type": "string" },
+        "canvasserName": { "type": "string" },
+        "contactMethod": { "type": "string" },
+        "previousStatus": { "type": "string" },
+        "newStatus": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "voterId", "date", "canvasserName", "contactMethod", "previousStatus", "newStatus"]
+    }
+  },
+  "firestore": {
+    "/voters/{voterId}": {
+      "schema": "Voter",
+      "description": "Collection of voter records"
+    },
+    "/logs/{logId}": {
+      "schema": "CanvassLog",
+      "description": "Collection of contact logs"
+    }
+  }
+}

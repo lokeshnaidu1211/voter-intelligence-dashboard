@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Helper Primitives ---
+    
+    // Validate that document ID only contains alphanumeric characters, underscores, and dashes
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Verify incoming voter entity structure & type safety
+    function isValidVoter(data) {
+      return data.keys().hasAll(['id', 'name', 'age', 'gender', 'address', 'pollingSector', 'partyAffiliation', 'canvassStatus'])
+        && data.keys().size() <= 16
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 256
+        && data.age is number && data.age >= 18 && data.age <= 120
+        && data.gender is string && data.gender.size() <= 64
+        && data.address is string && data.address.size() <= 1024
+        && data.pollingSector is string && data.pollingSector.size() <= 256
+        && data.partyAffiliation is string && data.partyAffiliation.size() <= 64
+        && data.canvassStatus is string && data.canvassStatus.size() <= 64;
+    }
+
+    // Verify incoming canvass log entity structure & type safety
+    function isValidCanvassLog(data) {
+      return data.keys().hasAll(['id', 'voterId', 'date', 'canvasserName', 'contactMethod', 'previousStatus', 'newStatus'])
+        && data.keys().size() <= 8
+        && data.id is string && data.id.size() <= 128
+        && data.voterId is string && data.voterId.size() <= 128
+        && data.date is string && data.date.size() <= 128
+        && data.canvasserName is string && data.canvasserName.size() <= 256
+        && data.contactMethod is string && data.contactMethod.size() <= 64
+        && data.previousStatus is string && data.previousStatus.size() <= 64
+        && data.newStatus is string && data.newStatus.size() <= 64;
+    }
+
+    // --- Collection Routes ---
+
+    // 2. Voters Collection
+    match /voters/{voterId} {
+      allow read: if true;
+      allow create, update: if isValidId(voterId) && isValidVoter(request.resource.data);
+      allow delete: if true;
+    }
+
+    // 3. Canvass Logs Collection
+    match /logs/{logId} {
+      allow read: if true;
+      allow create, update: if isValidId(logId) && isValidCanvassLog(request.resource.data);
+      allow delete: if true;
+    }
+  }
+}
